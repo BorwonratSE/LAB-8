@@ -387,6 +387,24 @@ async function testUrgentAlert() {
     showResult('notificationResult', `❌ Error: ${error.message}`, 'error');
   }
 }
+<div class="section">
+  <h3>🖱️ System Tray Integration</h3>
+  <p>ควบคุม app ผ่าน system tray (ถาดระบบ)</p>
+  
+  <button class="button" onclick="testHideToTray()">👁️ ซ่อนไป Tray</button>
+  <button class="button" onclick="testTrayNotification()">🔔 แจ้งเตือนจาก Tray</button>
+  
+  <div class="result-box" id="trayResult">
+ℹ️ System Tray Features:
+• คลิกขวาที่ icon ใน taskbar เพื่อเปิดเมนู
+• เปลี่ยนสถานะ agent ได้จาก tray menu
+• ซ่อน/แสดง app ได้จาก tray
+• ปิดโปรแกรมได้จาก tray menu
+
+💡 ลองปิด window นี้ - แอปจะซ่อนไปใน system tray!
+  </div>
+</div>
+
   </script>
 </body>
 </html>
