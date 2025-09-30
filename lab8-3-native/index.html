@@ -111,7 +111,18 @@
       
       <div id="fileContent" class="file-content" style="display: none;"></div>
     </div>
-
+    <!-- Notifications Section -->
+<div class="section">
+  <h3>🔔 Desktop Notifications</h3>
+  <p>แจ้งเตือนแบบ Operating System</p>
+  
+  <button class="button" onclick="testBasicNotification()">🔔 ทดสอบ Notification</button>
+  <button class="button" onclick="testAgentLogin()">🟢 Agent Login</button>
+  <button class="button" onclick="testCallReceived()">📞 Call Received</button>
+  <button class="button" onclick="testUrgentAlert()">🚨 Urgent Alert</button>
+  
+  <div class="result-box" id="notificationResult">กดปุ่มเพื่อทดสอบ notifications</div>
+</div>
     <!-- Text Editor Section -->
     <div class="section">
       <h3>📝 Text Editor</h3>
@@ -280,6 +291,102 @@
       console.log('📄 [RENDERER] DOM พร้อมแล้ว');
       showResult('fileResult', '✅ Native APIs Demo พร้อมใช้งาน\n\nกดปุ่มเพื่อทดสอบ file operations', 'success');
     });
+
+    // เพิ่มส่วนนี้ใน <script> ของ index.html
+
+// ทดสอบ notification พื้นฐาน
+async function testBasicNotification() {
+  try {
+    console.log('🔔 [RENDERER] ทดสอบ notification...');
+    showResult('notificationResult', 'กำลังแสดง notification...', 'loading');
+    
+    const result = await window.nativeAPI.showNotification(
+      'Agent Wallboard',
+      'นี่คือ desktop notification ทดสอบ! 🎉'
+    );
+    
+    if (result.success) {
+      showResult('notificationResult', '✅ แสดง notification สำเร็จ\n\nดู notification ที่มุมจอของคุณ', 'success');
+    } else {
+      throw new Error(result.error);
+    }
+
+  } catch (error) {
+    console.error('❌ [RENDERER] Error:', error);
+    showResult('notificationResult', `❌ Error: ${error.message}`, 'error');
+  }
+}
+
+// ทดสอบ Agent Login notification
+async function testAgentLogin() {
+  try {
+    console.log('🟢 [RENDERER] Agent login notification...');
+    showResult('notificationResult', 'แจ้งเตือน Agent เข้าสู่ระบบ...', 'loading');
+    
+    const result = await window.nativeAPI.notifyAgentEvent(
+      'Alice Johnson',
+      'login',
+      { time: new Date().toLocaleTimeString('th-TH') }
+    );
+    
+    if (result.success) {
+      showResult('notificationResult', '🟢 แจ้งเตือน Agent Login สำเร็จ\n\nAgent Alice Johnson เข้าสู่ระบบแล้ว', 'success');
+    } else {
+      throw new Error(result.error);
+    }
+    
+  } catch (error) {
+    console.error('❌ [RENDERER] Error:', error);
+    showResult('notificationResult', `❌ Error: ${error.message}`, 'error');
+  }
+}
+
+// ทดสอบ Call Received notification
+async function testCallReceived() {
+  try {
+    console.log('📞 [RENDERER] Call received notification...');
+    showResult('notificationResult', 'แจ้งเตือนสายเข้า...', 'loading');
+    
+    const result = await window.nativeAPI.notifyAgentEvent(
+      'Bob Smith',
+      'call_received',
+      { 
+        callerNumber: '02-123-4567',
+        queue: 'Support Queue'
+      }
+    );
+    
+    if (result.success) {
+      showResult('notificationResult', '📞 แจ้งเตือนสายเข้าสำเร็จ\n\nAgent Bob Smith มีสายเข้าใหม่', 'success');
+    }
+    
+  } catch (error) {
+    console.error('❌ [RENDERER] Error:', error);
+    showResult('notificationResult', `❌ Error: ${error.message}`, 'error');
+  }
+}
+
+// ทดสอบ Urgent Alert
+async function testUrgentAlert() {
+  try {
+    console.log('🚨 [RENDERER] Urgent alert...');
+    showResult('notificationResult', 'แจ้งเตือนด่วน...', 'loading');
+    
+    const result = await window.nativeAPI.showNotification(
+      '🚨 แจ้งเตือนด่วน!',
+      'ระบบโทรศัพท์มีปัญหา กรุณาตรวจสอบด่วน!',
+      true // urgent = true
+    );
+    
+    if (result.success) {
+      showResult('notificationResult', '🚨 แจ้งเตือนด่วนสำเร็จ\n\nนี่คือ notification แบบ urgent', 'success');
+    }
+    
+  } catch (error) {
+    console.error('❌ [RENDERER] Error:', error);
+    showResult('notificationResult', `❌ Error: ${error.message}`, 'error');
+  }
+}
   </script>
 </body>
 </html>

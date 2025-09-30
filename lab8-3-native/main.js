@@ -135,3 +135,71 @@ app.on('before-quit', () => {
   app.isQuiting = true;
 });
 
+// เพิ่มส่วนนี้ใน main.js
+
+const { Notification } = require('electron');
+
+// ===== NOTIFICATION APIS =====
+
+// 🔔 สร้าง notification
+ipcMain.handle('show-notification', (event, { title, body, urgent = false }) => {
+  console.log('🔔 [MAIN] แสดง notification:', title);
+
+    // Check the icon path for correctness
+  const iconPath = path.join(__dirname, 'assets', 'notification.png');
+  console.log('Notification icon path:', iconPath);
+
+  try {
+    const notification = new Notification({
+      title: title,
+      body: body,
+      icon: path.join(__dirname, 'assets', 'notification.png'), // ถ้ามี
+      urgency: urgent ? 'critical' : 'normal',
+      timeoutType: urgent ? 'never' : 'default'
+    });
+    
+    notification.show();
+    
+    // เมื่อคลิก notification
+    notification.on('click', () => {
+      console.log('🔔 [MAIN] คลิก notification');
+      mainWindow.show();
+      mainWindow.focus();
+    });
+    
+    console.log('✅ [MAIN] แสดง notification สำเร็จ');
+    return { success: true };
+    
+  } catch (error) {
+    console.error('❌ [MAIN] Error notification:', error);
+    return { success: false, error: error.message };
+  }
+});
+
+// 📢 Notification สำหรับ Agent Events
+ipcMain.handle('notify-agent-event', (event, { agentName, eventType, details }) => {
+  console.log('📢 [MAIN] Agent event notification:', agentName, eventType);
+  
+  const eventMessages = {
+    'login': `🟢 ${agentName} เข้าสู่ระบบแล้ว`,
+    'logout': `🔴 ${agentName} ออกจากระบบแล้ว`,
+    'status_change': `🔄 ${agentName} เปลี่ยนสถานะเป็น ${details.newStatus}`,
+    'call_received': `📞 ${agentName} รับสายใหม่`,
+    'call_ended': `📞 ${agentName} จบการโทร (${details.duration} วินาที)`
+  };
+  
+  const notification = new Notification({
+    title: 'Agent Wallboard Update',
+    body: eventMessages[eventType] || `📊 ${agentName}: ${eventType}`,
+    icon: path.join(__dirname, 'assets', 'notification.png')
+  });
+  
+  notification.show();
+  
+  notification.on('click', () => {
+    mainWindow.show();
+    mainWindow.focus();
+  });
+  
+  return { success: true };
+});
